@@ -1,0 +1,14 @@
+# Сборка
+build/
+*.o
+*.d
+*.elf
+*.hex
+*.bin
+*.map
+*.lst
+
+# Файлы редакторов/ОС
+.vscode/*.log
+Thumbs.db
+Desktop.ini

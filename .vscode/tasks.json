@@ -1,0 +1,145 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "01_adc_filter: build",
+      "type": "shell",
+      "command": "make",
+      "args": [
+        "-j8"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/01_adc_filter"
+      },
+      "group": "build",
+      "problemMatcher": [
+        "$gcc"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "01_adc_filter: flash (OpenOCD)",
+      "type": "shell",
+      "command": "make",
+      "args": [
+        "flash"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/01_adc_filter"
+      },
+      "problemMatcher": [],
+      "dependsOn": [
+        "01_adc_filter: build"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "01_adc_filter: flash (STM32CubeProgrammer)",
+      "type": "shell",
+      "command": "make",
+      "args": [
+        "flash",
+        "PROGRAMMER=stm32cubeprogrammer"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/01_adc_filter"
+      },
+      "problemMatcher": [],
+      "dependsOn": [
+        "01_adc_filter: build"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "01_adc_filter: clean",
+      "type": "shell",
+      "command": "make",
+      "args": [
+        "clean"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/01_adc_filter"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "02_wwdg_flash: build",
+      "type": "shell",
+      "command": "make",
+      "args": [
+        "-j8"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/02_wwdg_flash"
+      },
+      "group": "build",
+      "problemMatcher": [
+        "$gcc"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "02_wwdg_flash: flash (OpenOCD)",
+      "type": "shell",
+      "command": "make",
+      "args": [
+        "flash"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/02_wwdg_flash"
+      },
+      "problemMatcher": [],
+      "dependsOn": [
+        "02_wwdg_flash: build"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "02_wwdg_flash: flash (STM32CubeProgrammer)",
+      "type": "shell",
+      "command": "make",
+      "args": [
+        "flash",
+        "PROGRAMMER=stm32cubeprogrammer"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/02_wwdg_flash"
+      },
+      "problemMatcher": [],
+      "dependsOn": [
+        "02_wwdg_flash: build"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "02_wwdg_flash: clean",
+      "type": "shell",
+      "command": "make",
+      "args": [
+        "clean"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/02_wwdg_flash"
+      },
+      "problemMatcher": []
+    }
+  ]
+}
