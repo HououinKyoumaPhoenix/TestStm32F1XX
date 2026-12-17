@@ -19,36 +19,39 @@
 При `K = 1` фильтр просто повторяет вход; при больших `K` выход сглаживается
 (подавляется шум/дребезг измерений).
 
+## Что уже готово
+
+- Общий HAL подключается из `../drivers/` (Makefile собирает его автоматически).
+- `Inc/stm32f1xx_hal_conf.h` — включены модули ADC, DMA, GPIO, RCC, PWR, TIM,
+  UART, EXTI, FLASH, CORTEX.
+- `Src/system_stm32f1xx.c`, `Src/startup_stm32f105xc.s`.
+- `STM32F105VCTx_FLASH.ld` (256K Flash / 64K RAM), чип STM32F105VC, HSE 4 МГц.
+
 ## Что нужно реализовать (код — на вас)
 
-В папках `Src/` и `Inc/` разместите:
+Добавьте в `Src/` минимум `main.c`:
 
-1. Инициализацию тактирования (источник HSE/HSI, шина APB2 для АЦП).
-2. Инициализацию АЦП: канал, время выборки, режим, разрешение 12 бит,
-   прерывание по завершению или опрос флага EOC.
-3. Функцию чтения АЦП (например, `uint16_t adc_read(void)`).
-4. Реализацию фильтра `filtered += (sample - filtered) / K`.
-5. По желанию — вывод результата (UART, индикатор, отладчик).
+1. `SystemClock_Config()` — тактирование (HSE/PLL);
+2. `HAL_Init()`;
+3. `MX_ADC1_Init()` — ADC1: канал, время выборки, режим (прерывание/DMA или опрос);
+4. в главном цикле — чтение АЦП (`HAL_ADC_GetValue`) и фильтр;
+5. при необходимости — `stm32f1xx_it.c` (обработчики прерываний) и
+   `stm32f1xx_hal_msp.c` (`HAL_MspInit`).
 
 Предлагаемая структура (можно менять):
 
     Src/
-      main.c        # main(), бесконечный цикл
-      adc.c         # работа с АЦП
+      main.c        # main(), SystemClock_Config(), цикл
+      adc.c         # работа с АЦП (HAL_ADC_*)
       filter.c      # цифровой фильтр
     Inc/
+      stm32f1xx_hal_conf.h   # уже есть
       adc.h
       filter.h
 
-> Для старта проще всего взять заготовку из STM32CubeMX (для своего МК) и
-> перенести `startup_*.s`, `system_*.c` и нужные драйверы (HAL/SPL/CMSIS) в
-> `Src/` и `Inc/`. Либо использовать Standard Peripheral Library / HAL / CMSIS
-> со своим стартапом.
-
 ## Сборка и прошивка
 
-Требования: ARM GNU Toolchain, GNU Make, программатор ST-Link и ПО (OpenOCD /
-STM32CubeProgrammer / st-flash) — см. корневой `README.md`.
+Требования: ARM GNU Toolchain, GNU Make, ST-Link + ПО — см. корневой `README.md`.
 
 Из корня проекта (`01_adc_filter/`):
 

@@ -12,3 +12,7 @@ build/
 .vscode/*.log
 Thumbs.db
 Desktop.ini
+dop/
+debug/
+drivers/
+*.ld

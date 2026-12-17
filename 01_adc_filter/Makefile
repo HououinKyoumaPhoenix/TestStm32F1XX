@@ -1,5 +1,5 @@
 # ============================================================
-#  Проект: 01_adc_filter — АЦП + цифровой фильтр
+#  Проект: 01_adc_filter — АЦП + цифровой фильтр (STM32 HAL)
 #  Сборка:    make
 #  Прошивка:  make flash   (по умолчанию OpenOCD + ST-Link)
 #  Очистка:   make clean
@@ -7,7 +7,12 @@
 
 TARGET    = adc_filter
 BUILD_DIR = build
-LDSCRIPT  = STM32F103C8Tx_FLASH.ld
+LDSCRIPT  = STM32F105VCTx_FLASH.ld
+DEVICE    = STM32F105xC
+
+# --- Пути к общему HAL (drivers/) ---
+HAL_DIR   = ../drivers/STM32F1xx_HAL_Driver
+CMSIS_DIR = ../drivers/CMSIS
 
 # --- ARM GNU Toolchain ---
 PREFIX    = arm-none-eabi-
@@ -24,21 +29,31 @@ MCU       = $(CPU) -mthumb
 
 # --- Флаги компиляции ---
 CFLAGS    = $(MCU) -Wall -Wextra -Os -g3 -ffunction-sections -fdata-sections -std=gnu11
-CFLAGS   += -DSTM32F103xB
+CFLAGS   += -D$(DEVICE)
+CFLAGS   += -DUSE_HAL_DRIVER
 CFLAGS   += -IInc
+CFLAGS   += -I$(HAL_DIR)/Inc
+CFLAGS   += -I$(HAL_DIR)/Inc/Legacy
+CFLAGS   += -I$(CMSIS_DIR)/Include
+CFLAGS   += -I$(CMSIS_DIR)/Device/ST/STM32F1xx/Include
 ASFLAGS   = $(MCU) -g3
 LDFLAGS   = $(MCU) -T$(LDSCRIPT) -Wl,--gc-sections -Wl,-Map=$(BUILD_DIR)/$(TARGET).map
 LDFLAGS  += --specs=nano.specs --specs=nosys.specs
 
-# --- Исходники (добавляйте свои папки и соответствующие -I...) ---
-C_SOURCES   = $(wildcard Src/*.c)
-ASM_SOURCES = $(wildcard Src/*.s)
+# --- Исходники проекта (ваш код: main.c, ...) ---
+APP_C   = $(wildcard Src/*.c)
+APP_ASM = $(wildcard Src/*.s)
 
-OBJECTS = $(patsubst %.c,$(BUILD_DIR)/%.o,$(C_SOURCES))
-OBJECTS += $(patsubst %.s,$(BUILD_DIR)/%.o,$(ASM_SOURCES))
+# --- Исходники общего HAL ---
+HAL_C   = $(wildcard $(HAL_DIR)/Src/*.c)
 
-ifeq ($(strip $(C_SOURCES) $(ASM_SOURCES)),)
-$(error В Src/ нет исходников. Добавьте файлы .c/.s в Src/ и повторите сборку.)
+APP_OBJ = $(patsubst %.c,$(BUILD_DIR)/%.o,$(APP_C))
+APP_OBJ += $(patsubst %.s,$(BUILD_DIR)/%.o,$(APP_ASM))
+HAL_OBJ = $(addprefix $(BUILD_DIR)/hal/,$(notdir $(HAL_C:.c=.o)))
+OBJECTS = $(APP_OBJ) $(HAL_OBJ)
+
+ifeq ($(strip $(APP_C) $(APP_ASM)),)
+$(error В Src/ нет ваших исходников. Добавьте main.c в Src/ и повторите сборку.)
 endif
 
 # --- Программатор: openocd | stm32cubeprogrammer | stflash ---
@@ -55,6 +70,7 @@ STFLASH           ?= st-flash
 all: $(BUILD_DIR)/$(TARGET).elf $(BUILD_DIR)/$(TARGET).hex $(BUILD_DIR)/$(TARGET).bin
 	@$(SIZE) $(BUILD_DIR)/$(TARGET).elf
 
+# --- Правила сборки проекта ---
 $(BUILD_DIR)/%.o: %.c
 	@mkdir -p $(dir $@)
 	@echo "CC  $<"
@@ -64,6 +80,12 @@ $(BUILD_DIR)/%.o: %.s
 	@mkdir -p $(dir $@)
 	@echo "AS  $<"
 	@$(AS) -c $(ASFLAGS) $< -o $@
+
+# --- Правила сборки HAL ---
+$(BUILD_DIR)/hal/%.o: $(HAL_DIR)/Src/%.c
+	@mkdir -p $(dir $@)
+	@echo "CC  $<"
+	@$(CC) -c $(CFLAGS) $< -o $@
 
 $(BUILD_DIR)/$(TARGET).elf: $(OBJECTS)
 	@echo "LD  $@"
