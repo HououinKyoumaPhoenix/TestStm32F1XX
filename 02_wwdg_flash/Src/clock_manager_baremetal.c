@@ -4,20 +4,13 @@
 #include "clock_config.h"
 
 
-/* -------------------------------------------------------------------------- */
-/* RCC memory-mapped registers                                                 */
-/* -------------------------------------------------------------------------- */
-
 #define RCC_BASE_ADDRESS       (0x40021000UL)
 
 #define RCC_CR_OFFSET          (0x00UL)
 #define RCC_CFGR_OFFSET        (0x04UL)
 #define RCC_CFGR2_OFFSET       (0x2CUL)
 
-/*
- * MMIO32(address): access a 32-bit memory-mapped peripheral register.
- * volatile prevents the compiler from removing/caching hardware accesses.
- */
+
 #define MMIO32(address) \ (*(volatile uint32_t *)(uintptr_t)(address))
 
 #define RCC_CR_REG             MMIO32(RCC_BASE_ADDRESS + RCC_CR_OFFSET)
@@ -351,8 +344,7 @@ ClockStatus_t ClockManager_Read(ClockInfo_t *info){
     return CLOCK_STATUS_OK;
 }
 
-ClockStatus_t ClockManager_CheckProject(const ClockInfo_t *info)
-{
+ClockStatus_t ClockManager_CheckProject(const ClockInfo_t *info){
     if (info == 0)
         return CLOCK_STATUS_NULL_POINTER;
 

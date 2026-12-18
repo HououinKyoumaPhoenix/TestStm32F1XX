@@ -46,19 +46,18 @@ ClockStatus_t ClockManager_Read(ClockInfo_t *info)
 
     SystemCoreClockUpdate();
 
-    cr      = RCC->CR;
-    cfgr    = RCC->CFGR;
+    cr   = RCC->CR;
+    cfgr = RCC->CFGR;
 
     info->rcc_cr    = cr;
     info->rcc_cfgr  = cfgr;
     info->rcc_cfgr2 = RCC->CFGR2;
 
-    hpre_code = (cfgr >> 4U) & 0x0FU;
-    ppre1_code = (cfgr >> 8U) & 0x07U;
+    hpre_code  = (cfgr >> 4U)  & 0x0FU;
+    ppre1_code = (cfgr >> 8U)  & 0x07U;
     ppre2_code = (cfgr >> 11U) & 0x07U;
 
     info->hclk_hz = SystemCoreClock;
-
 
     info->sysclk_hz = info->hclk_hz << AHB_SHIFT_TABLE[hpre_code];
     info->pclk1_hz  = info->hclk_hz >> APB_SHIFT_TABLE[ppre1_code];
@@ -92,7 +91,9 @@ ClockStatus_t ClockManager_Read(ClockInfo_t *info)
 
     if (info->source == CLOCK_SOURCE_UNKNOWN ||
         info->sysclk_hz == 0U ||
-        info->pclk1_hz == 0U)
+        info->hclk_hz   == 0U ||
+        info->pclk1_hz  == 0U ||
+        info->pclk2_hz  == 0U)
     { return CLOCK_STATUS_UNSUPPORTED_CLOCK; }
 
     if (info->pclk1_hz > 36000000UL)

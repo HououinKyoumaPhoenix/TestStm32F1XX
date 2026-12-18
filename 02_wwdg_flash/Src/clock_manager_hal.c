@@ -7,9 +7,7 @@ static uint32_t ClockManager_GetTimerClock(uint32_t pclk_hz,uint32_t ppre_code){
     return pclk_hz * 2U;
 }
 
-static uint32_t ClockManager_GetAdcClock(uint32_t cfgr,
-                                         uint32_t pclk2_hz)
-{
+static uint32_t ClockManager_GetAdcClock(uint32_t cfgr, uint32_t pclk2_hz){
     static const uint8_t adc_prescaler[4] ={2U, 4U, 6U, 8U};
 
     uint32_t code;
@@ -18,44 +16,34 @@ static uint32_t ClockManager_GetAdcClock(uint32_t cfgr,
     return pclk2_hz / adc_prescaler[code];
 }
 
-
-/*
- * Получение информации о текущей тактовой системе.
- */
 ClockStatus_t ClockManager_Read(ClockInfo_t *info)
 {
     uint32_t ppre1_code;
     uint32_t ppre2_code;
 
     if (info == 0)
-        return CLOCK_STATUS_NULL_POINTER;
+        { return CLOCK_STATUS_NULL_POINTER; }
 
     SystemCoreClockUpdate();
 
     info->sysclk_hz = HAL_RCC_GetSysClockFreq();
-    info->hclk_hz = HAL_RCC_GetHCLKFreq();
+    info->hclk_hz   = HAL_RCC_GetHCLKFreq();
 
-    info->pclk1_hz = HAL_RCC_GetPCLK1Freq();
-    info->pclk2_hz = HAL_RCC_GetPCLK2Freq();
+    info->pclk1_hz  = HAL_RCC_GetPCLK1Freq();
+    info->pclk2_hz  = HAL_RCC_GetPCLK2Freq();
 
     info->rcc_cr    = RCC->CR;
     info->rcc_cfgr  = RCC->CFGR;
     info->rcc_cfgr2 = RCC->CFGR2;
 
-    ppre1_code = (info->rcc_cfgr >> 8U) & 0x07U;
+    ppre1_code = (info->rcc_cfgr >> 8U)  & 0x07U;
     ppre2_code = (info->rcc_cfgr >> 11U) & 0x07U;
 
 
-    info->tim_apb1_hz =
-        ClockManager_GetTimerClock(info->pclk1_hz,
-                                   ppre1_code);
+    info->tim_apb1_hz = ClockManager_GetTimerClock(info->pclk1_hz, ppre1_code);
 
-    info->tim_apb2_hz =
-        ClockManager_GetTimerClock(info->pclk2_hz,
-                                   ppre2_code);
-    info->adcclk_hz =
-        ClockManager_GetAdcClock(info->rcc_cfgr,
-                                 info->pclk2_hz);
+    info->tim_apb2_hz = ClockManager_GetTimerClock(info->pclk2_hz, ppre2_code);
+    info->adcclk_hz   = ClockManager_GetAdcClock(info->rcc_cfgr, info->pclk2_hz);
 
     switch ((info->rcc_cfgr >> 2U) & 0x03U)
     {
@@ -76,16 +64,15 @@ ClockStatus_t ClockManager_Read(ClockInfo_t *info)
             break;
     }
 
-    info->hse_ready =
-        ((info->rcc_cr & RCC_CR_HSERDY) != 0U);
+    info->hse_ready = ((info->rcc_cr & RCC_CR_HSERDY) != 0U);
 
-    info->pll_ready =
-        ((info->rcc_cr & RCC_CR_PLLRDY) != 0U);
+    info->pll_ready = ((info->rcc_cr & RCC_CR_PLLRDY) != 0U);
 
     if (info->source == CLOCK_SOURCE_UNKNOWN ||
         info->sysclk_hz == 0U ||
-        info->hclk_hz == 0U ||
-        info->pclk1_hz == 0U)
+        info->hclk_hz   == 0U ||
+        info->pclk1_hz  == 0U ||
+        info->pclk2_hz  == 0U)
     {return CLOCK_STATUS_UNSUPPORTED_CLOCK;}
 
     /*
